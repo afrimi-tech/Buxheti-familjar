@@ -127,14 +127,18 @@ h2{font-size:18px;letter-spacing:-.3px;margin:28px 0 12px}
 .save{background:linear-gradient(135deg,#17b872,#0b8f58);color:#fff;border-radius:18px;box-shadow:0 10px 24px rgba(16,160,95,.4)}
 .empty{border-radius:18px}
 .row2>div:nth-child(2){background:linear-gradient(135deg,#ee6a6a,#ff9f9f);box-shadow:0 6px 16px rgba(238,107,107,.35)}
+.nav div{gap:2px}
+.nav .tab{flex:1;min-width:0;padding:6px 2px;font-size:10.5px}
+.nav .fab{flex:none;margin:-34px 4px 0}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="nav"><div>
 <button class="tab" data-v="home"><span>🏠</span>Kryesore</button>
-<button class="tab" data-v="inc"><span>💶</span>Të hyrat</button>
+<button class="tab" data-v="inc"><span>💰</span>Të hyrat</button>
 <button class="fab" id="fab" aria-label="Shto transaksion">+</button>
+<button class="tab" data-v="exp"><span>💸</span>Shpenzimet</button>
 <button class="tab" data-v="stats"><span>📊</span>Statistika</button>
 </div></div>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
@@ -170,7 +174,7 @@ function byCat(d){return CATS.map(function(c){return{c:c,v:sum(d.out.filter(func
 function render(){
 var d=data(cur.y,cur.m),h='';
 h+='<div class="top"><div><span class="sub">Përshëndetje 👋</span><h1>Buxheti i familjes</h1></div><div class="mn"><button data-m="-1" aria-label="Muaji i kaluar">‹</button><span>'+MON[cur.m]+' '+cur.y+'</span><button data-m="1" aria-label="Muaji tjetër">›</button></div></div>';
-if(view==='home')h+=home(d);else if(view==='inc')h+=incomes(d);else h+=stats(d);
+if(view==='home')h+=home(d);else if(view==='inc')h+=incomes(d);else if(view==='exp')h+=expenses(d);else h+=stats(d);
 $('#app').innerHTML=h;
 document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.v===view)});
 }
@@ -189,6 +193,11 @@ function incomes(d){
 var h='<div class="hero"><small>Të hyrat e muajit</small><div class="big">'+eur(d.ti)+'</div><small>'+d.inc.length+' hyrje të shënuara</small></div><h2>Lista e të hyrave</h2><div class="card">';
 var a=sorted(d.inc);
 h+=a.length?a.map(row).join(''):'<div class="empty">Shto rrogën dhe të hyrat e tjera të muajit me butonin +.</div>';
+return h+'</div>'}
+function expenses(d){
+var h='<div class="hero"><small>Shpenzimet e muajit</small><div class="big">'+eur(d.to)+'</div><small>'+d.out.length+' shpenzime të shënuara</small></div><h2>Lista e shpenzimeve</h2><div class="card">';
+var a=sorted(d.out);
+h+=a.length?a.map(row).join(''):'<div class="empty">Shto shpenzimet me butonin +.</div>';
 return h+'</div>'}
 function stats(d){
 var py=cur.m?cur.y:cur.y-1,pm=cur.m?cur.m-1:11,p=data(py,pm),isNow=cur.y===now.getFullYear()&&cur.m===now.getMonth(),

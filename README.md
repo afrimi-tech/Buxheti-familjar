@@ -7,6 +7,9 @@ Aplikacion i thjeshtë në shqip për menaxhimin e buxhetit familjar, i ndërtua
 - Shënon shpenzimet sa herë që ndodhin, sipas kategorive: Ushqim, Banesa, Fatura, Transport, Shëndet, Fëmijët & shkolla, Argëtim, Tjetër.
 - Tregon sa ka mbetur nga muaji dhe shpenzimet sipas kategorive.
 - Jep statistika në fund të muajit: kursimi, mesatarja ditore, shpenzimi më i madh, grafiku i kategorive dhe krahasimi me muajin e kaluar.
+- Grafik mujor me të hyrat dhe shpenzimet e 6 muajve të fundit.
+- Raport PDF për çdo muaj (te Statistika → "Shkarko raportin PDF", pastaj "Ruaj si PDF").
+- Kopje rezervë: ruan të dhënat në skedar `.json` dhe i rikthen kur të duhet.
 - Ka temë të çelët dhe të errët sipas telefonit.
 
 ## Si ta përdorësh

@@ -130,10 +130,22 @@ h2{font-size:18px;letter-spacing:-.3px;margin:28px 0 12px}
 .nav div{gap:2px}
 .nav .tab{flex:1;min-width:0;padding:6px 2px;font-size:10.5px}
 .nav .fab{flex:none;margin:-34px 4px 0}
+.chw{padding:16px 12px}.lg{display:flex;gap:14px;font-size:12px;font-weight:700;color:var(--mute);margin:0 4px 12px}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.ch{display:flex;gap:4px;align-items:flex-end}.g{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.g.now{background:rgba(74,168,245,.12);border-radius:12px}
+.bs{display:flex;align-items:flex-end;gap:3px;height:140px}.b{width:15px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.b i{display:block;width:100%;border-radius:6px 6px 3px 3px}.b em{font-style:normal;font-size:8.5px;font-weight:700;color:var(--mute);margin-bottom:2px;white-space:nowrap}
+.g>span{font-size:11px;font-weight:700;color:var(--mute);margin:6px 0 4px}.g.now>span{color:var(--ink)}
+.tl{padding:16px}.bt{display:block;width:100%;padding:14px;border-radius:16px;background:linear-gradient(135deg,#2a82dc,#4aa8f5);color:#fff;font-weight:800;text-align:center;font-size:14.5px;cursor:pointer}
+.bt.s{background:var(--bg);color:var(--ink);flex:1;font-size:13.5px}.two{display:flex;gap:10px;margin-top:10px}.hint{color:var(--mute);font-size:12.5px;line-height:1.45;margin:8px 2px 0}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:99px;font-weight:700;font-size:13px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}.toast.on{opacity:1}
+#rep{display:none}
+@media print{@page{margin:14mm}html,body{background:#fff!important}body>*:not(#rep){display:none!important}#rep{display:block!important;color:#111;font:14px/1.5 Manrope,system-ui,sans-serif}#rep h1{font-size:24px;margin:0}#rep .rs{color:#555;margin:2px 0 18px}#rep h2{font-size:16px;margin:22px 0 8px;border-bottom:2px solid #17b872;padding-bottom:4px}.rt{width:100%;border-collapse:collapse}.rt td,.rt th{padding:6px 4px;border-bottom:1px solid #ddd;text-align:left}.rt td:last-child,.rt th:last-child{text-align:right}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="rep"></div>
+<div class="toast" id="toast"></div>
 <div class="nav"><div>
 <button class="tab" data-v="home"><span>🏠</span>Kryesore</button>
 <button class="tab" data-v="inc"><span>💰</span>Të hyrat</button>
@@ -174,7 +186,7 @@ function byCat(d){return CATS.map(function(c){return{c:c,v:sum(d.out.filter(func
 function render(){
 var d=data(cur.y,cur.m),h='';
 h+='<div class="top"><div><span class="sub">Përshëndetje 👋</span><h1>Buxheti i familjes</h1></div><div class="mn"><button data-m="-1" aria-label="Muaji i kaluar">‹</button><span>'+MON[cur.m]+' '+cur.y+'</span><button data-m="1" aria-label="Muaji tjetër">›</button></div></div>';
-if(view==='home')h+=home(d);else if(view==='inc')h+=incomes(d);else if(view==='exp')h+=expenses(d);else h+=stats(d);
+if(view==='home')h+=home(d);else if(view==='inc')h+=incomes(d);else if(view==='exp')h+=expenses(d);else h+=stats(d)+tools();
 $('#app').innerHTML=h;
 document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.v===view)});
 }
@@ -194,6 +206,20 @@ var h='<div class="hero"><small>Të hyrat e muajit</small><div class="big">'+eur
 var a=sorted(d.inc);
 h+=a.length?a.map(row).join(''):'<div class="empty">Shto rrogën dhe të hyrat e tjera të muajit me butonin +.</div>';
 return h+'</div>'}
+function sh(n){return n<=0?'':n>=1000?(n/1000).toFixed(n>=10000?0:1).replace('.0','')+'k':String(Math.round(n))}
+function chart(){var ms=[],mx=1,k,m,y,d,h;
+for(k=5;k>=0;k--){m=cur.m-k;y=cur.y;while(m<0){m+=12;y--}d=data(y,m);ms.push({n:MON[m].slice(0,3),i:d.ti,o:d.to,c:k===0});mx=Math.max(mx,d.ti,d.to)}
+h='<h2>Grafiku mujor</h2><div class="card chw"><div class="lg"><span><i style="background:var(--in)"></i>Të hyra</span><span><i style="background:var(--out)"></i>Shpenzime</span></div><div class="ch">';
+ms.forEach(function(x){h+='<div class="g'+(x.c?' now':'')+'"><div class="bs"><div class="b"><em>'+sh(x.i)+'</em><i style="height:'+Math.max(2,Math.round(x.i/mx*110))+'px;background:var(--in)"></i></div><div class="b"><em>'+sh(x.o)+'</em><i style="height:'+Math.max(2,Math.round(x.o/mx*110))+'px;background:var(--out)"></i></div></div><span>'+x.n+'</span></div>'});
+return h+'</div></div>'}
+function tools(){return '<h2>Raporti dhe kopja rezervë</h2><div class="card tl"><button class="bt" id="pdf">📄 Shkarko raportin PDF</button><p class="hint">Në dritaren që hapet zgjidh “Ruaj si PDF”.</p><div class="two"><button class="bt s" id="bak">⬇️ Ruaj kopjen</button><label class="bt s" for="imp">⬆️ Rikthe kopjen</label></div><input type="file" id="imp" accept=".json,application/json" hidden><p class="hint">Kopja rezervë është një skedar që e ruan në telefon dhe e rikthen kur të duhet, edhe në pajisje tjetër.</p></div>'}
+function repHtml(){var d=data(cur.y,cur.m),bc=byCat(d),l=d.ti-d.to,h='<h1>Raporti i buxhetit familjar</h1><p class="rs">'+MON[cur.m]+' '+cur.y+'</p><table class="rt"><tr><td>Të hyrat</td><td>'+eur(d.ti)+'</td></tr><tr><td>Shpenzimet</td><td>'+eur(d.to)+'</td></tr><tr><td><b>'+(l>=0?'Kursimi':'Deficiti')+'</b></td><td><b>'+eur(Math.abs(l))+'</b></td></tr></table><h2>Shpenzimet sipas kategorive</h2><table class="rt">';
+h+=bc.length?bc.map(function(x){return '<tr><td>'+x.c.n+'</td><td>'+eur(x.v)+'</td><td>'+Math.round(x.v/d.to*100)+'%</td></tr>'}).join(''):'<tr><td>Pa shpenzime</td></tr>';
+h+='</table><h2>Transaksionet</h2><table class="rt"><tr><th>Data</th><th>Lloji</th><th>Kategoria</th><th>Shënimi</th><th>Shuma</th></tr>';
+h+=sorted(d.all).reverse().map(function(t){var o=t.type==='out';return '<tr><td>'+fdate(t.date)+'</td><td>'+(o?'Shpenzim':'Hyrje')+'</td><td>'+(o?catOf(t.cat):incOf(t.cat)).n+'</td><td>'+esc(t.note||'')+'</td><td>'+(o?'−':'+')+eur(t.amount)+'</td></tr>'}).join('');
+return h+'</table>'}
+function backup(){var b=new Blob([JSON.stringify({app:'buxheti-familjar',v:1,data:tx})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='buxheti-kopje-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();toast('Kopja u ruajt')}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2400)}
 function expenses(d){
 var h='<div class="hero"><small>Shpenzimet e muajit</small><div class="big">'+eur(d.to)+'</div><small>'+d.out.length+' shpenzime të shënuara</small></div><h2>Lista e shpenzimeve</h2><div class="card">';
 var a=sorted(d.out);
@@ -214,7 +240,7 @@ h+='<h2>Ku shkuan paratë</h2><div class="card"><div class="donutw"><div class="
 var msg='';
 if(bc.length)msg+='Kategoria me shumë shpenzime është <b style="display:inline;font-size:inherit">'+bc[0].c.n+'</b> ('+eur(bc[0].v)+'). ';
 if(p.to>0){var df=d.to-p.to,pc=Math.abs(Math.round(df/p.to*100));msg+=df>0?'Shpenzuat '+pc+'% më shumë se muajin e kaluar.':df<0?'Shpenzuat '+pc+'% më pak se muajin e kaluar.':'Shpenzimet janë njësoj si muajin e kaluar.'}
-var bad=left<0;
+var bad=left<0;h+=chart();
 h+='<div class="verdict'+(bad?' bad':'')+'"><b>'+(bad?'Muaji u mbyll me deficit':left>0?(isNow?'Po shkon mirë':'Muaj i mirë'):'Hyrjet dhe daljet janë të barabarta')+'</b>'+msg+'</div>';
 return h}
 
@@ -244,6 +270,8 @@ else if(b.id==='fab'){form={type:view==='inc'?'in':'out',cat:view==='inc'?'roga'
 else if(b.dataset.t){keep();form.type=b.dataset.t;form.cat=b.dataset.t==='in'?'roga':'ushqim';openSheet()}
 else if(b.dataset.c){keep();form.cat=b.dataset.c;openSheet()}
 else if(b.dataset.del){if(b.dataset.armed){tx=tx.filter(function(t){return String(t.id)!==b.dataset.del});save();render()}else{b.dataset.armed='1';b.textContent='Fshije?';b.style.color='var(--out)';b.style.fontSize='12px';b.style.fontWeight='700';setTimeout(function(){if(b.isConnected)render()},2500)}}
+else if(b.id==='pdf'){$('#rep').innerHTML=repHtml();window.print()}
+else if(b.id==='bak'){backup()}
 else if(b.id==='save'){
 var v=parseAmt($('#amt').value||form.amt),dt=$('#date').value;
 if(!(v>0)){$('#err').textContent='Shkruaj një shumë më të madhe se 0.';return}
@@ -252,6 +280,11 @@ tx.push({id:Date.now(),type:form.type,amount:Math.round(v*100)/100,cat:form.cat,
 save();var p=dt.split('-');cur={y:+p[0],m:+p[1]-1};form={type:form.type,cat:form.cat};closeSheet();render()}
 });
 document.addEventListener('input',function(e){if(e.target.id==='amt')form.amt=e.target.value});
+document.addEventListener('change',function(e){if(e.target.id!=='imp')return;var f=e.target.files[0];if(!f)return;var r=new FileReader();
+r.onload=function(){try{var j=JSON.parse(r.result),a=Array.isArray(j)?j:j.data,n=0,ids={};tx.forEach(function(t){ids[t.id]=1});
+a.forEach(function(t){if(t&&(t.type==='in'||t.type==='out')&&+t.amount>0&&typeof t.date==='string'&&t.date.length===10){var id=t.id||Date.now()+n;if(!ids[id]){ids[id]=1;tx.push({id:id,type:t.type,amount:Math.round(+t.amount*100)/100,cat:String(t.cat||'tjeter'),note:String(t.note||'').slice(0,60),date:t.date});n++}}});
+save();render();toast(n+' transaksione u rikthyen')}catch(x){toast('Skedari nuk është i vlefshëm')}};
+r.readAsText(f);e.target.value=''});
 render();
 </script>
 </body>

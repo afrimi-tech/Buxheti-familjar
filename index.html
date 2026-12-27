@@ -113,6 +113,12 @@ html{overscroll-behavior-y:none}
 .amtin{font-size:48px;padding:2px 0}.seg{margin-bottom:8px}
 .save{position:sticky;bottom:0}
 @media(max-width:360px){.big{font-size:40px}.tab b{font-size:10.5px}.chip{font-size:11px}.ch{font-size:13px}}
+
+.mpill{background:#fba31a;border-color:#ffc766}.mpill button,.mpill span{color:#1b1100}.mpill button:active{background:rgba(0,0,0,.14)}
+.hero{text-align:center}.hero .chips2 .ch{align-items:center;text-align:center}.hero .state{text-align:center}
+.col.lo .cbar i{background:#34c77b;border-color:rgba(255,255,255,.35)}
+.col.hi .cbar i{background:#9b2c3a;border-color:rgba(255,255,255,.35)}
+.lgd{display:flex;justify-content:center;gap:20px;margin-top:14px;font-size:12.5px;font-weight:800;color:var(--mute)}.lgd i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.4)}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 #rep{display:none}
 @media print{@page{margin:14mm}html,body{background:#fff!important}body::before{display:none}body>*:not(#rep){display:none!important}#rep{display:block!important;color:#111;font:14px/1.5 system-ui,sans-serif}#rep h1{font-size:24px;margin:0}#rep .rs{color:#555;margin:2px 0 18px}#rep h2{font-size:16px;margin:22px 0 8px;border-bottom:2px solid #2f73ff;padding-bottom:4px}.rt{width:100%;border-collapse:collapse}.rt td,.rt th{padding:6px 4px;border-bottom:1px solid #ddd;text-align:left}.rt td:last-child,.rt th:last-child{text-align:right}}
@@ -183,18 +189,19 @@ sub=o?'Kesh <b>'+eur(d.cash)+'</b> · Kartelë <b>'+eur(d.card)+'</b>':null,lab=
 return topb()+hello(lab,sub,tot)+'<div class="sg rise" style="--i:2;--p:'+(o?0:1)+';--n:2"><i class="thumb"></i><button data-tt="out" class="'+(o?'on':'')+'">Shpenzime</button><button data-tt="in" class="'+(!o?'on':'')+'">Të hyra</button></div>'+(o?'<div class="flt rise" style="--i:3">'+[['all','Të gjitha'],['cash','💵 Kesh'],['card','💳 Kartelë']].map(function(x){return '<button data-pf="'+x[0]+'" class="'+(pf===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>':'')+'<div class="sh rise" style="--i:4"><h2>'+(o?'Lista e shpenzimeve':'Lista e të hyrave')+'</h2><span class="cnt">'+a.length+'</span></div>'+ops(a,true)}
 function moreV(){return topb()+ttl('Raporti për '+MON[cur.m]+' '+cur.y,'Më shumë')+tools()}
 function range(){var out,label;
-if(per==='y'){out=tx.filter(function(t){return t.type==='out'&&t.date.slice(0,4)===String(cur.y)});label='në '+cur.y}
+if(per==='y'){out=tx.filter(function(t){return t.type==='out'&&t.date.slice(0,4)===String(cur.y)});label='në vitin '+cur.y}
 else if(per==='w'){var cm=cur.y===now.getFullYear()&&cur.m===now.getMonth(),end=cm?new Date(now):new Date(cur.y,cur.m+1,0),st=new Date(end);st.setDate(st.getDate()-6);var e=iso(end),s=iso(st);
-out=tx.filter(function(t){return t.type==='out'&&t.date>=s&&t.date<=e});label=cm?'këtë javë':'javën e fundit të '+MON[cur.m]}
-else{out=data(cur.y,cur.m).out;label='në '+MON[cur.m]}
+out=tx.filter(function(t){return t.type==='out'&&t.date>=s&&t.date<=e});label=cm?'këtë javë':'javën e fundit në '+MON[cur.m].toLowerCase()}
+else{out=data(cur.y,cur.m).out;label='në '+MON[cur.m].toLowerCase()}
 return{out:out,total:sum(out),label:label}}
 function statsV(d){var R=range(),bc=byCat({out:R.out}),tot=R.total,mx=bc.length?bc[0].v:1;
-var h=topb()+hello('Shpenzuar '+R.label,null,tot)+'<div class="sg rise" style="--i:2;--p:'+({w:0,m:1,y:2}[per])+';--n:3"><i class="thumb"></i><button data-p="w" class="'+(per==='w'?'on':'')+'">Javë</button><button data-p="m" class="'+(per==='m'?'on':'')+'">Muaj</button><button data-p="y" class="'+(per==='y'?'on':'')+'">Vit</button></div>'+chart();
+var h=topb()+hello('Shpenzime '+R.label,null,tot)+'<div class="sg rise" style="--i:2;--p:'+({w:0,m:1,y:2}[per])+';--n:3"><i class="thumb"></i><button data-p="w" class="'+(per==='w'?'on':'')+'">Javë</button><button data-p="m" class="'+(per==='m'?'on':'')+'">Muaj</button><button data-p="y" class="'+(per==='y'?'on':'')+'">Vit</button></div>'+chart();
 if(bc.length)h+='<h2 class="sec2">Sipas kategorive</h2><div class="card rise" style="--i:4;padding:6px 20px">'+bc.map(function(x,i){return '<div class="cr"><span>'+x.c.i+' '+x.c.n+'</span><b>'+eur(x.v)+'<em>'+Math.round(x.v/tot*100)+'%</em></b><div class="bar"><i style="width:'+Math.max(3,x.v/mx*100)+'%;background:'+x.c.c+';animation-delay:'+i*80+'ms"></i></div></div>'}).join('')+'</div>';
 return h+sumry(d)}
 function sh(n){return n<=0?'':n>=1000?(n/1000).toFixed(n>=10000?0:1).replace('.0','')+'k':String(Math.round(n))}
 function chart(){var v=[],l=[],k,m,y,d,mx=1;for(k=5;k>=0;k--){m=cur.m-k;y=cur.y;while(m<0){m+=12;y--}d=data(y,m);v.push(d.to);l.push(MON[m].slice(0,3));mx=Math.max(mx,d.to)}
-return '<h2 class="sec2">Shpenzimet për 6 muajt</h2><div class="card rise" style="--i:3"><div class="cols">'+v.map(function(x,i){return '<div class="col'+(i===5?' now':'')+'"><b>'+(sh(x)||'0')+'</b><div class="cbar"><i style="height:'+Math.max(4,x/mx*100)+'%;animation-delay:'+i*70+'ms"></i></div><span>'+l[i]+'</span></div>'}).join('')+'</div></div>'}
+var nz=v.filter(function(x){return x>0}),lo=nz.length>1?Math.min.apply(null,nz):null,hi=nz.length>1?Math.max.apply(null,nz):null,two=lo!==null&&lo!==hi;
+return '<h2 class="sec2">Shpenzimet për 6 muajt</h2><div class="card rise" style="--i:3"><div class="cols">'+v.map(function(x,i){var c=(i===5?' now':'')+(two&&x===lo?' lo':'')+(two&&x===hi?' hi':'');return '<div class="col'+c+'"><b>'+(sh(x)||'0')+'</b><div class="cbar"><i style="height:'+Math.max(4,x/mx*100)+'%;animation-delay:'+i*70+'ms"></i></div><span>'+l[i]+'</span></div>'}).join('')+'</div>'+(two?'<div class="lgd"><span><i style="background:#34c77b"></i>Më pak shpenzim</span><span><i style="background:#9b2c3a"></i>Më shumë shpenzim</span></div>':'')+'</div>'}
 function tools(){return '<div class="card rise" style="--i:3"><button class="btn pri" id="pdf" style="width:100%">📄 Shkarko raportin PDF</button><p class="hint">Në dritaren që hapet zgjidh “Ruaj si PDF”.</p></div><div class="card rise" style="--i:4"><div class="two"><button class="bt" id="bak">⬇ Ruaj kopjen</button><label class="bt" for="imp">⬆ Rikthe kopjen</label></div><input type="file" id="imp" accept=".json,application/json" hidden><p class="hint">Kopja rezervë është një skedar që e ruan në telefon dhe e rikthen kur të duhet, edhe në pajisje tjetër.</p></div>'}
 function repHtml(){var d=data(cur.y,cur.m),bc=byCat(d),l=d.ti-d.cash,h='<h1>Raporti i buxhetit familjar</h1><p class="rs">'+MON[cur.m]+' '+cur.y+'</p><table class="rt"><tr><td>Të hyrat</td><td>'+eur(d.ti)+'</td></tr><tr><td>Shpenzime kesh (zbriten nga të hyrat)</td><td>'+eur(d.cash)+'</td></tr><tr><td>Shpenzime me kartelë (nuk zbriten)</td><td>'+eur(d.card)+'</td></tr><tr><td>Totali i shpenzimeve</td><td>'+eur(d.to)+'</td></tr><tr><td><b>'+(l>=0?'Mbetja':'Deficiti')+'</b></td><td><b>'+eur(Math.abs(l))+'</b></td></tr></table><h2>Shpenzimet sipas kategorive</h2><table class="rt">';
 h+=bc.length?bc.map(function(x){return '<tr><td>'+x.c.n+'</td><td>'+eur(x.v)+'</td><td>'+Math.round(x.v/d.to*100)+'%</td></tr>'}).join(''):'<tr><td>Pa shpenzime</td></tr>';
